@@ -1,5 +1,10 @@
 import express, { type ErrorRequestHandler } from 'express';
+import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
+import {
+  createOrderCreatedEvent,
+  type EventPublisher,
+} from '@aol/eventing';
 import type { OrderRepository } from './orders/order';
 import { InMemoryOrderRepository } from './orders/in-memory-order-repository';
 
@@ -15,7 +20,12 @@ const createOrderSchema = z.object({
     .min(1),
 });
 
-export function createApp(repository: OrderRepository = new InMemoryOrderRepository()) {
+export function createApp(options: {
+  repository?: OrderRepository;
+  publisher: EventPublisher;
+}) {
+  const repository = options.repository ?? new InMemoryOrderRepository();
+  const publisher = options.publisher;
   const app = express();
   app.use(express.json({ limit: '100kb' }));
 
@@ -38,13 +48,18 @@ export function createApp(repository: OrderRepository = new InMemoryOrderReposit
 
     try {
       const order = await repository.create(parsed.data);
-      response.status(201).location(`/orders/${order.id}`).json({ data: order });
+      const correlationId = request.header('x-correlation-id')?.trim() || randomUUID();
+      const event = createOrderCreatedEvent(order, correlationId);
+      const messageId = await publisher.publish(event);
+      response.status(201).location(`/orders/${order.id}`).json({
+        data: order,
+        meta: { correlationId, eventMessageId: messageId },
+      });
     } catch (error) {
       next(error);
     }
   });
 
-  // Returns all known orders; the in-memory implementation is intentionally local-only.
   app.get('/orders', async (_request, response, next) => {
     try {
       response.status(200).json({ data: await repository.list() });
