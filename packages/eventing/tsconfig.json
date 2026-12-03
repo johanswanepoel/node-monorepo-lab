@@ -1,13 +1,14 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "module": "CommonJS",
-    "moduleResolution": "Node",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
     "rootDir": "src",
     "outDir": "dist",
     "composite": false,
-    "declaration": true,
-    "declarationMap": false
+    "declaration": false,
+    "declarationMap": false,
+    "types": ["jest"]
   },
   "include": ["src/**/*.ts"]
 }
