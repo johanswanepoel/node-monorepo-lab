@@ -1,4 +1,4 @@
-import express, { type ErrorRequestHandler } from 'express';
+import express, { type Application, type ErrorRequestHandler } from 'express';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import {
@@ -23,7 +23,7 @@ const createOrderSchema = z.object({
 export function createApp(options: {
   repository?: OrderRepository;
   publisher: EventPublisher;
-}) {
+}): Application {
   const repository = options.repository ?? new InMemoryOrderRepository();
   const publisher = options.publisher;
   const app = express();
