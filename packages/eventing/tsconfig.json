@@ -6,8 +6,8 @@
     "rootDir": "src",
     "outDir": "dist",
     "composite": false,
-    "declaration": false,
-    "declarationMap": false,
+    "declaration": true,
+    "declarationMap": true,
     "types": ["jest"]
   },
   "include": ["src/**/*.ts"]
