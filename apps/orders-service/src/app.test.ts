@@ -1,15 +1,11 @@
 import request from 'supertest';
-import type { EventPublisher } from '@aol/eventing';
+import type { EventEnvelope, EventPublisher } from '@aol/eventing';
 import { createApp } from './app';
 import { InMemoryOrderRepository } from './orders/in-memory-order-repository';
 
 describe('Orders API', () => {
   const repository = new InMemoryOrderRepository();
-  const publishedEvents: Array<{
-    eventType: string;
-    schemaVersion: number;
-    [key: string]: unknown;
-  }> = [];
+  const publishedEvents: EventEnvelope[] = [];
   const publisher: EventPublisher = {
     publish: jest.fn(async (event) => {
       publishedEvents.push(event);
