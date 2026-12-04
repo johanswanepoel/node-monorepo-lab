@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { z } from 'zod';
-import type { EventPublisher } from '@aol/eventing';
 import { orderCreatedEventSchema } from '@aol/eventing';
+import type { EventPublisher } from '@aol/eventing';
 import type { PickingRepository } from './picking';
 
 export async function handleOrderCreated(
@@ -16,22 +15,22 @@ export async function handleOrderCreated(
 
   const event = result.data;
   const existing = await repository.findByOrderId(event.data.order.id);
-  if (existing) return { created: false };
-
-  const picking = await repository.createForOrder({
+  const picking = existing ?? (await repository.createForOrder({
     orderId: event.data.order.id,
     items: event.data.order.items,
     correlationId: event.correlationId,
-  });
+  }));
 
+  // Re-publish on redelivery so a prior publish failure can be retried. The stable
+  // event ID lets downstream consumers deduplicate if the broker redelivers.
   await publisher.publish({
-    eventId: randomUUID(),
+    eventId: picking.id,
     eventType: 'picking.requested',
     schemaVersion: 1,
-    occurredAt: new Date().toISOString(),
+    occurredAt: picking.createdAt,
     correlationId: picking.correlationId,
-    data: { order: picking },
+    data: { pickingRequest: picking },
   });
 
-  return { created: true };
+  return { created: !existing };
 }

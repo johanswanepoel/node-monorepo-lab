@@ -26,9 +26,9 @@ describe('Picking Service', () => {
     await request(createApp()).get('/health').expect(200, { status: 'ok' });
   });
 
-  it('creates a picking request and publishes picking.requested once', async () => {
+  it('creates an idempotent picking request and republishes a stable event on redelivery', async () => {
     const repository = new InMemoryPickingRepository();
-    const published: unknown[] = [];
+    const published: Array<{ eventId: string; eventType: string; schemaVersion: number; correlationId: string }> = [];
     const publisher: EventPublisher = {
       publish: jest.fn(async (event) => {
         published.push(event);
@@ -36,19 +36,16 @@ describe('Picking Service', () => {
       }),
     };
 
-    await expect(handleOrderCreated(validOrderEvent, repository, publisher)).resolves.toEqual({
-      created: true,
-    });
-    await expect(handleOrderCreated(validOrderEvent, repository, publisher)).resolves.toEqual({
-      created: false,
-    });
+    await expect(handleOrderCreated(validOrderEvent, repository, publisher)).resolves.toEqual({ created: true });
+    await expect(handleOrderCreated(validOrderEvent, repository, publisher)).resolves.toEqual({ created: false });
 
-    expect(published).toHaveLength(1);
+    expect(published).toHaveLength(2);
     expect(published[0]).toMatchObject({
       eventType: 'picking.requested',
       schemaVersion: 1,
       correlationId: 'request-123',
     });
+    expect(published[1].eventId).toBe(published[0].eventId);
 
     const app = createApp(repository);
     await request(app)

@@ -1,5 +1,5 @@
 import { PubSub } from '@google-cloud/pubsub';
-import type { EventPublisher } from './publisher';
+import type { EventEnvelope, EventPublisher } from './publisher';
 
 /** Google Cloud Pub/Sub adapter. The SDK honors PUBSUB_EMULATOR_HOST for local development. */
 export class GooglePubSubEventPublisher implements EventPublisher {
@@ -12,12 +12,14 @@ export class GooglePubSubEventPublisher implements EventPublisher {
     this.topic = new PubSub({ projectId }).topic(topicName);
   }
 
-  async publish(event: { eventType: string; schemaVersion: number }): Promise<string> {
+  async publish(event: EventEnvelope): Promise<string> {
     const messageId = await this.topic.publishMessage({
       data: Buffer.from(JSON.stringify(event)),
       attributes: {
+        eventId: event.eventId,
         eventType: event.eventType,
         schemaVersion: String(event.schemaVersion),
+        correlationId: event.correlationId,
       },
     });
     return messageId;
