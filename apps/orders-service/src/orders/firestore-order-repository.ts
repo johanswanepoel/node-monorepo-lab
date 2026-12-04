@@ -28,7 +28,10 @@ export class FirestoreOrderRepository implements OrderRepository {
   }
 
   async list(): Promise<Order[]> {
-    const snapshot = await this.db.collection(this.collectionName).orderBy('createdAt', 'desc').get();
+    const snapshot = await this.db
+      .collection(this.collectionName)
+      .orderBy('createdAt', 'desc')
+      .get();
     return snapshot.docs.map((document) => document.data() as Order);
   }
 }

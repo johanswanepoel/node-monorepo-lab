@@ -30,7 +30,7 @@ export async function handleOrderCreated(
     schemaVersion: 1,
     occurredAt: new Date().toISOString(),
     correlationId: picking.correlationId,
-    data: { pickingRequest: picking },
+    data: { order: picking },
   });
 
   return { created: true };

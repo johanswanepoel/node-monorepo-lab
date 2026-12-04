@@ -1,10 +1,7 @@
 import express, { type Application, type ErrorRequestHandler } from 'express';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import {
-  createOrderCreatedEvent,
-  type EventPublisher,
-} from '@aol/eventing';
+import { createOrderCreatedEvent, type EventPublisher } from '@aol/eventing';
 import type { OrderRepository } from './orders/order';
 import { InMemoryOrderRepository } from './orders/in-memory-order-repository';
 
@@ -51,10 +48,13 @@ export function createApp(options: {
       const correlationId = request.header('x-correlation-id')?.trim() || randomUUID();
       const event = createOrderCreatedEvent(order, correlationId);
       const messageId = await publisher.publish(event);
-      response.status(201).location(`/orders/${order.id}`).json({
-        data: order,
-        meta: { correlationId, eventMessageId: messageId },
-      });
+      response
+        .status(201)
+        .location(`/orders/${order.id}`)
+        .json({
+          data: order,
+          meta: { correlationId, eventMessageId: messageId },
+        });
     } catch (error) {
       next(error);
     }

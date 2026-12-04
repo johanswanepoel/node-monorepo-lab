@@ -5,7 +5,11 @@ import { InMemoryOrderRepository } from './orders/in-memory-order-repository';
 
 describe('Orders API', () => {
   const repository = new InMemoryOrderRepository();
-  const publishedEvents: Array<{ eventType: string; schemaVersion: number; [key: string]: unknown }> = [];
+  const publishedEvents: Array<{
+    eventType: string;
+    schemaVersion: number;
+    [key: string]: unknown;
+  }> = [];
   const publisher: EventPublisher = {
     publish: jest.fn(async (event) => {
       publishedEvents.push(event);
@@ -43,7 +47,9 @@ describe('Orders API', () => {
     await request(app).get(`/orders/${created.body.data.id}`).expect(200, {
       data: created.body.data,
     });
-    await request(app).get('/orders').expect(200, { data: [created.body.data] });
+    await request(app)
+      .get('/orders')
+      .expect(200, { data: [created.body.data] });
   });
 
   it('returns an empty collection when there are no orders', async () => {

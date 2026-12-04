@@ -2,7 +2,9 @@ import express, { type Application, type ErrorRequestHandler } from 'express';
 import { InMemoryPickingRepository } from './picking/in-memory-picking-repository';
 import { PickingRepository } from './picking/picking';
 
-export function createApp(repository: PickingRepository = new InMemoryPickingRepository()): Application {
+export function createApp(
+  repository: PickingRepository = new InMemoryPickingRepository(),
+): Application {
   const app = express();
   app.use(express.json({ limit: '100kb' }));
 

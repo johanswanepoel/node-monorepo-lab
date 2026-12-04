@@ -36,8 +36,12 @@ describe('Picking Service', () => {
       }),
     };
 
-    await expect(handleOrderCreated(validOrderEvent, repository, publisher)).resolves.toEqual({ created: true });
-    await expect(handleOrderCreated(validOrderEvent, repository, publisher)).resolves.toEqual({ created: false });
+    await expect(handleOrderCreated(validOrderEvent, repository, publisher)).resolves.toEqual({
+      created: true,
+    });
+    await expect(handleOrderCreated(validOrderEvent, repository, publisher)).resolves.toEqual({
+      created: false,
+    });
 
     expect(published).toHaveLength(1);
     expect(published[0]).toMatchObject({
@@ -47,10 +51,16 @@ describe('Picking Service', () => {
     });
 
     const app = createApp(repository);
-    await request(app).get('/picking-requests').expect(200).expect(({ body }) => {
-      expect(body.data).toHaveLength(1);
-      expect(body.data[0]).toMatchObject({ orderId: validOrderEvent.data.order.id, status: 'requested' });
-    });
+    await request(app)
+      .get('/picking-requests')
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.data).toHaveLength(1);
+        expect(body.data[0]).toMatchObject({
+          orderId: validOrderEvent.data.order.id,
+          status: 'requested',
+        });
+      });
   });
 
   it('rejects an invalid event payload', async () => {

@@ -12,9 +12,7 @@ export function createOrderRepository(): OrderRepository {
   if (!getApps().length) {
     const credentialJson = process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON;
     initializeApp(
-      credentialJson
-        ? { credential: cert(JSON.parse(credentialJson) as object) }
-        : undefined,
+      credentialJson ? { credential: cert(JSON.parse(credentialJson) as object) } : undefined,
     );
   }
 
