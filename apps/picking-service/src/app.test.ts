@@ -28,7 +28,12 @@ describe('Picking Service', () => {
 
   it('creates an idempotent picking request and republishes a stable event on redelivery', async () => {
     const repository = new InMemoryPickingRepository();
-    const published: Array<{ eventId: string; eventType: string; schemaVersion: number; correlationId: string }> = [];
+    const published: Array<{
+      eventId: string;
+      eventType: string;
+      schemaVersion: number;
+      correlationId: string;
+    }> = [];
     const publisher: EventPublisher = {
       publish: jest.fn(async (event) => {
         published.push(event);
@@ -40,12 +45,19 @@ describe('Picking Service', () => {
     await expect(handleOrderCreated(validOrderEvent, repository, publisher)).resolves.toEqual({ created: false });
 
     expect(published).toHaveLength(2);
-    expect(published[0]).toMatchObject({
+
+    const first = published[0];
+    const second = published[1];
+    if (!first || !second) {
+      throw new Error('Expected two published events');
+    }
+
+    expect(first).toMatchObject({
       eventType: 'picking.requested',
       schemaVersion: 1,
       correlationId: 'request-123',
     });
-    expect(published[1].eventId).toBe(published[0].eventId);
+    expect(second.eventId).toBe(first.eventId);
 
     const app = createApp(repository);
     await request(app)
